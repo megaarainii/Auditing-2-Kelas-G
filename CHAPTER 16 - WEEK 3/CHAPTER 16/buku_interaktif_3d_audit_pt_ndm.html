@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buku Interaktif 3D Audit: PT Nusantara Distribusi Mandiri</title>
+  <style>
+    :root {
+      --bg-desk: #0f172a;
+      --paper-left: #fdfcf8;
+      --paper-right: #f8f5ec;
+      --cover-leather: #1e293b;
+      --cover-border: #334155;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --accent-gold: #d97706;
+      --accent-blue: #0284c7;
+      --accent-green: #16a34a;
+      --accent-red: #dc2626;
+      --spine-shadow: rgba(0, 0, 0, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 16px;
+    }
+
+    /* TOP BAR CONTROLS */
+    .top-bar {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .book-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .btn-action.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #fff; }
+
+    /* CHAPTER TABS (QUICK JUMP) */
+    .chapter-tabs {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { background: rgba(51, 65, 85, 0.9); color: #fff; }
+    .tab-btn.active {
+      background: var(--accent-gold);
+      color: #fff;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+    }
+
+    /* 3D BOOK STAGE */
+    .book-stage {
+      perspective: 2000px;
+      width: 100%;
+      max-width: 1040px;
+      height: 590px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .book-wrapper {
+      width: 100%;
+      height: 570px;
+      background: var(--cover-leather);
+      border-radius: 16px;
+      box-shadow: 
+        0 35px 70px -15px rgba(0, 0, 0, 0.75),
+        0 0 0 10px var(--cover-border),
+        inset 0 0 20px rgba(0,0,0,0.8);
+      display: flex;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    /* BOOK SPINE EFFECT IN CENTER */
+    .book-spine {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 36px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, 
+        rgba(0,0,0,0) 0%, 
+        rgba(0,0,0,0.08) 35%, 
+        rgba(0,0,0,0.25) 50%, 
+        rgba(0,0,0,0.08) 65%, 
+        rgba(0,0,0,0) 100%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* PAGE STACK THICKNESS EFFECT */
+    .book-wrapper::before, .book-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        #e2e8f0,
+        #e2e8f0 1px,
+        #cbd5e1 1px,
+        #cbd5e1 2px
+      );
+      z-index: 1;
+    }
+    .book-wrapper::before { left: -6px; border-radius: 4px 0 0 4px; }
+    .book-wrapper::after { right: -6px; border-radius: 0 4px 4px 0; }
+
+    /* FACING PAGES */
+    .page-left, .page-right {
+      width: 50%;
+      height: 100%;
+      padding: 32px 34px;
+      position: relative;
+      overflow-y: auto;
+      z-index: 2;
+      transition: opacity 0.25s ease;
+    }
+
+    .page-left {
+      background: var(--paper-left);
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+      border-right: 1px solid #cbd5e1;
+      box-shadow: inset -18px 0 25px -12px var(--spine-shadow);
+    }
+
+    .page-right {
+      background: var(--paper-right);
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+      box-shadow: inset 18px 0 25px -12px var(--spine-shadow);
+      transform-style: preserve-3d;
+    }
+
+    /* 3D FLIPPING OVERLAY LEAF */
+    .flip-leaf {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, #f1f5f9 0%, #ffffff 50%, #e2e8f0 100%);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+      border-radius: 10px;
+    }
+
+    .flip-leaf.flip-next {
+      right: 0;
+      transform-origin: left center;
+      animation: pageFlipNext 0.55s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    }
+
+    .flip-leaf.flip-prev {
+      left: 0;
+      transform-origin: right center;
+      animation: pageFlipPrev 0.55s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    }
+
+    @keyframes pageFlipNext {
+      0% { opacity: 0.95; transform: rotateY(0deg); }
+      50% { opacity: 1; transform: rotateY(-90deg); box-shadow: -20px 15px 40px rgba(0,0,0,0.4); }
+      100% { opacity: 0; transform: rotateY(-180deg); }
+    }
+
+    @keyframes pageFlipPrev {
+      0% { opacity: 0.95; transform: rotateY(0deg); }
+      50% { opacity: 1; transform: rotateY(90deg); box-shadow: 20px 15px 40px rgba(0,0,0,0.4); }
+      100% { opacity: 0; transform: rotateY(180deg); }
+    }
+
+    /* TYPOGRAPHY & CONTENT STYLING */
+    .chapter-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+      display: inline-block;
+      background: #fef3c7;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    h2 { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 14px; line-height: 1.3; }
+    h3 { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    p { font-size: 0.88rem; line-height: 1.6; color: #334155; margin-bottom: 12px; }
+    ul, ol { margin-left: 18px; margin-bottom: 14px; font-size: 0.86rem; color: #334155; line-height: 1.55; }
+    li { margin-bottom: 6px; }
+
+    .sticky-note {
+      background: #fef9c3;
+      border-left: 4px solid #eab308;
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #713f12;
+      margin: 14px 0;
+      box-shadow: 3px 5px 10px rgba(0,0,0,0.06);
+      transform: rotate(-0.5deg);
+    }
+
+    .journal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 8px;
+      background: #fff;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .journal-table th, .journal-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #fde047;
+      text-align: left;
+    }
+    .journal-table td.num { text-align: right; font-family: monospace; font-weight: 600; }
+
+    /* POP-UP 3D CARDBOARD MODEL */
+    .popup-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 
+        0 18px 30px -8px rgba(15, 23, 42, 0.16),
+        0 6px 12px -4px rgba(15, 23, 42, 0.08);
+      transform: perspective(900px) translateZ(25px) rotateX(3deg);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+      margin-bottom: 18px;
+      border-top: 5px solid var(--accent-blue);
+      position: relative;
+    }
+
+    .popup-card:hover {
+      transform: perspective(900px) translateZ(42px) rotateX(0deg);
+      box-shadow: 
+        0 25px 40px -10px rgba(15, 23, 42, 0.22),
+        0 10px 15px -5px rgba(15, 23, 42, 0.1);
+    }
+
+    /* VISUAL BAR CHART INSIDE POPUP */
+    .bar-chart-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 5px; transition: width 0.4s ease; }
+
+    /* FLAP REVEAL (PREDICT THEN REVEAL) */
+    .flap-container {
+      margin: 14px 0;
+      perspective: 800px;
+    }
+
+    .flap-header {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .flap-body {
+      background: #e0f2fe;
+      border: 1.5px dashed #0284c7;
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+      font-size: 0.83rem;
+      color: #0c4a6e;
+    }
+
+    .flap-body:hover { background: #bae6fd; }
+    .flap-toggle-hint { font-size: 0.72rem; color: #0284c7; font-weight: 700; margin-top: 4px; display: block; }
+    .flap-content { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #bbf7d0; font-size: 0.82rem; color: #14532d; line-height: 1.5; }
+    .flap-body.open .flap-content { display: block; }
+    .flap-body.open .flap-toggle-hint { display: none; }
+    .flap-body.open { background: #f0fdf4; border: 1.5px solid #16a34a; cursor: default; }
+
+    /* SLIDERS & READOUTS */
+    .interactive-control { margin: 14px 0; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-blue); cursor: pointer; height: 6px; }
+
+    .readout-badge {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* QUIZ BUTTONS */
+    .quiz-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quiz-btn:hover { border-color: var(--accent-blue); background: #f0f9ff; }
+    .quiz-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* PAGINATION FOOTER */
+    .nav-footer {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .nav-btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) { background: var(--accent-blue); transform: translateY(-1px); }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .page-indicator { color: #cbd5e1; font-size: 0.88rem; font-weight: 700; }
+
+    /* TEACHER MODE FULLSCREEN */
+    body.teacher-mode .page-left,
+    body.teacher-mode .book-spine { display: none; }
+    body.teacher-mode .page-right { width: 100%; border-radius: 12px; padding: 36px 48px; }
+    body.teacher-mode .book-wrapper { height: 620px; }
+
+    /* RESPONSIVE MOBILE */
+    @media (max-width: 820px) {
+      .book-stage { height: auto; }
+      .book-wrapper { flex-direction: column; height: auto; }
+      .book-spine { display: none; }
+      .page-left, .page-right { width: 100%; border-radius: 10px; }
+      .page-left { border-right: none; border-bottom: 2px dashed #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP CONTROL BAR -->
+  <div class="top-bar">
+    <div class="book-title">📖 LIVE BOOK 3D: AUDIT SIKLUS PENJUALAN PT NDM</div>
+    <div class="btn-group">
+      <button class="btn-action" onclick="resetSimulation()">🔄 Reset Simulasi</button>
+      <button class="btn-action" id="btn-audio" onclick="toggleAudio()">🔊 Suara: AKTIF</button>
+      <button class="btn-action" id="btn-teacher" onclick="toggleTeacherMode()">👨‍🏫 Mode Pengajar</button>
+    </div>
+  </div>
+
+  <!-- QUICK CHAPTER TABS -->
+  <div class="chapter-tabs" id="chapter-tabs">
+    <button class="tab-btn active" onclick="goToChapter(0)">Bab 1: Fenomena</button>
+    <button class="tab-btn" onclick="goToChapter(1)">Bab 2: AJE-01 Cutoff</button>
+    <button class="tab-btn" onclick="goToChapter(2)">Bab 3: AJE-02 Akurasi</button>
+    <button class="tab-btn" onclick="goToChapter(3)">Bab 4: AJE-03 NRV</button>
+    <button class="tab-btn" onclick="goToChapter(4)">Bab 5: Opini SA 700</button>
+  </div>
+
+  <!-- 3D BOOK STAGE -->
+  <div class="book-stage">
+    <div class="book-wrapper" id="book">
+      
+      <!-- CENTER BOOK SPINE -->
+      <div class="book-spine"></div>
+
+      <!-- 3D FLIPPING LEAF ANIMATION ELEMENT -->
+      <div class="flip-leaf" id="flip-leaf"></div>
+
+      <!-- LEFT PAGE (THEORY & FRAMING) -->
+      <div class="page-left" id="page-left-content"></div>
+
+      <!-- RIGHT PAGE (POP-UP LAB & INTERACTION) -->
+      <div class="page-right" id="page-right-content"></div>
+
+    </div>
+  </div>
+
+  <!-- PAGINATION FOOTER -->
+  <div class="nav-footer">
+    <button class="nav-btn" id="btn-prev" onclick="changeChapter(-1)">← Bab Sebelumnya</button>
+    <div class="page-indicator" id="page-num">Bab 1 dari 5</div>
+    <button class="nav-btn" id="btn-next" onclick="changeChapter(1)">Bab Selanjutnya →</button>
+  </div>
+
+  <script>
+    // STATE SIMULASI TERINTEGRASI ANTAR-BAB
+    const auditState = {
+      aje1Pct: 100, // 0 - 100%
+      aje2Pct: 100, // 0 - 100%
+      aje3Pct: 100  // 0 - 100%
+    };
+
+    const CONSTANTS = {
+      unauditedAR: 1450000000,
+      unauditedCKPN: 43500000,
+      om: 180000000,
+      pm: 125000000,
+      te: 93750000,
+      aje1AR: 366300000,
+      aje2AR: 29970000,
+      aje3CKPN: 18900000
+    };
+
+    function formatRp(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function calculateMetrics() {
+      const corrAje1 = CONSTANTS.aje1AR * (auditState.aje1Pct / 100);
+      const corrAje2 = CONSTANTS.aje2AR * (auditState.aje2Pct / 100);
+      const corrAje3 = CONSTANTS.aje3CKPN * (auditState.aje3Pct / 100);
+
+      const grossARPerAudit = CONSTANTS.unauditedAR - corrAje1 - corrAje2;
+      const ckpnPerAudit = CONSTANTS.unauditedCKPN + corrAje3;
+      const nrvPerAudit = grossARPerAudit - ckpnPerAudit;
+
+      // Total salah saji yang BELUM dikoreksi manajemen
+      const uncorrectedMisstatement = 
+        (CONSTANTS.aje1AR - corrAje1) + 
+        (CONSTANTS.aje2AR - corrAje2) + 
+        (CONSTANTS.aje3CKPN - corrAje3);
+
+      return {
+        corrAje1,
+        corrAje2,
+        corrAje3,
+        grossARPerAudit,
+        ckpnPerAudit,
+        nrvPerAudit,
+        uncorrectedMisstatement
+      };
+    }
+
+    // DATA BAB BUKU INTERAKTIF 3D (AUDIT PT NDM - ARENS CH 16)
+    const chapters = [
+      {
+        tag: "BAB 1 — FENOMENA AUDIT",
+        title: "Anomali Saldo Piutang Unaudited",
+        leftHtml: `
+          <p>Auditor KAP Reza, Ahmad & Rekan memulai penugasan audit atas laporan keuangan <strong>PT Nusantara Distribusi Mandiri (PT NDM)</strong> untuk tahun buku yang berakhir 31 Desember 2023.</p>
+          <p>Ditemukan saldo awal <strong>Piutang Usaha Bruto Unaudited sebesar Rp1.450.000.000</strong>. Berdasarkan standar <strong>SA 320 / Arens Ch 16</strong>, auditor menetapkan ambang batas materialitas:</p>
+          <ul>
+            <li><strong>Overall Materiality (OM):</strong> Rp180.000.000</li>
+            <li><strong>Performance Materiality (PM):</strong> Rp125.000.000</li>
+            <li><strong>Tolerable Exception (TE):</strong> Rp93.750.000</li>
+          </ul>
+          <div class="sticky-note">
+            📌 <strong>Kaidah Arens Ch 16:</strong> Jika akumulasi salah saji yang tidak dikoreksi (<i>Uncorrected Misstatement</i>) melampaui <strong>Tolerable Exception (Rp93,75 juta)</strong>, auditor tidak dapat menerbitkan opini Wajar Tanpa Pengecualian (WTP).
+          </div>
+        `,
+        getRightHtml: () => {
+          const m = calculateMetrics();
+          return `
+            <div class="popup-card">
+              <h3>🔍 Pop-Up Model: Landasan Subledger</h3>
+              <p style="font-size:0.8rem; color:#64748b;">Perbandingan saldo piutang terhadap ambang batas Tolerable Exception (TE).</p>
+              
+              <div class="bar-chart-box">
+                <div class="bar-row">
+                  <div class="bar-meta"><span>Piutang Unaudited</span><span style="color:#0284c7;">${formatRp(CONSTANTS.unauditedAR)}</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 100%; background:#0284c7;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>Piutang Bruto Per Audit (Saat Ini)</span><span style="color:#16a34a;">${formatRp(m.grossARPerAudit)}</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: ${(m.grossARPerAudit/CONSTANTS.unauditedAR)*100}%; background:#16a34a;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>Batas Tolerable Exception (TE)</span><span style="color:#dc2626;">${formatRp(CONSTANTS.te)}</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: ${(CONSTANTS.te/CONSTANTS.unauditedAR)*100}%; background:#dc2626;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flap-container">
+              <div class="flap-header">💡 PREDICT THEN REVEAL (Klik untuk Membuka Lipatan)</div>
+              <div class="flap-body" onclick="toggleFlap(this)">
+                <strong>Mitos Pelajar Audit:</strong> Apakah auditor harus memeriksa 100% seluruh faktur penjualan PT NDM agar yakin bebas salah saji?
+                <span class="flap-toggle-hint">👇 Klik kartu ini untuk melihat jawaban standar SA 530</span>
+                <div class="flap-content">
+                  <strong>SALAH!</strong> Berdasarkan <strong>SA 530 / Arens Ch 16</strong>, auditor menggunakan <i>Audit Sampling</i> yang dikalibrasi dengan <i>Performance Materiality</i> (Rp125 juta) untuk menguji populasi secara efisien dan efektif.
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        tag: "BAB 2 — PENGUJIAN PISAH BATAS & KEBERADAAN",
+        title: "AJE-01: Penjualan Fiktif & Cutoff Error",
+        leftHtml: `
+          <p>Pengujian rincian transaksi (<i>Three-Way Matching</i> antara Faktur, Surat Jalan, dan PO) mengungkap dua anomali material pada akhir tahun:</p>
+          <ol>
+            <li><strong>Faktur INV-10203 (PT Mitra Mandiri):</strong> Penjualan Rp180.000.000 tidak didukung <i>Bill of Lading</i> / bukti pengiriman (Asersi Keberadaan gagal / Fiktif).</li>
+            <li><strong>Faktur INV-10205 (PT Sinar Utama):</strong> Penjualan Rp150.000.000 dengan syarat <i>FOB Destination</i> baru tiba di gudang pembeli 2 Januari 2024 (<i>Cutoff Error</i>).</li>
+          </ol>
+          <div class="sticky-note">
+            ⚖️ <strong>Usulan Jurnal Penyesuaian (AJE-01):</strong>
+            <table class="journal-table">
+              <tr><td>(D) Penjualan Kotor</td><td class="num">Rp 330.000.000</td><td></td></tr>
+              <tr><td>(D) Utang PPN Keluaran (11%)</td><td class="num">Rp 36.300.000</td><td></td></tr>
+              <tr><td>&nbsp;&nbsp;&nbsp;(K) Piutang Usaha</td><td></td><td class="num">Rp 366.300.000</td></tr>
+              <tr><td>(D) Persediaan Barang</td><td class="num">Rp 231.000.000</td><td></td></tr>
+              <tr><td>&nbsp;&nbsp;&nbsp;(K) Beban Pokok Penjualan</td><td></td><td class="num">Rp 231.000.000</td></tr>
+            </table>
+          </div>
+        `,
+        getRightHtml: () => {
+          const m = calculateMetrics();
+          return `
+            <div class="popup-card" style="border-top-color:#dc2626;">
+              <h3>⚙️ Piston Eliminasi AJE-01</h3>
+              <p style="font-size:0.8rem; color:#64748b;">Geser tuas untuk mensimulasikan persentase persetujuan manajemen atas koreksi AJE-01.</p>
+              
+              <div class="interactive-control">
+                <div class="control-label">
+                  <span>Proporsi Koreksi AJE-01:</span>
+                  <span id="txt-aje1" style="color:#0284c7;">${auditState.aje1Pct}%</span>
+                </div>
+                <input type="range" id="slider-aje1" min="0" max="100" value="${auditState.aje1Pct}" oninput="handleSlider('aje1', this.value)">
+              </div>
+
+              <div class="readout-badge">
+                <span>Pengurangan Piutang:</span>
+                <span id="readout-aje1" style="color:#dc2626;">${formatRp(m.corrAje1)}</span>
+              </div>
+              <div class="readout-badge" style="margin-top:6px;">
+                <span>Sisa Salah Saji AJE-01:</span>
+                <span id="rem-aje1" style="color:#d97706;">${formatRp(CONSTANTS.aje1AR - m.corrAje1)}</span>
+              </div>
+            </div>
+
+            <div class="flap-container">
+              <div class="flap-header">🔍 ANALISIS ASERSI (Klik untuk Membuka)</div>
+              <div class="flap-body" onclick="toggleFlap(this)">
+                Mengapa syarat <strong>FOB Destination</strong> pada INV-10205 mengharuskan pembatalan penjualan di tahun 2023?
+                <span class="flap-toggle-hint">👇 Klik untuk membuka prinsip pengakuan pendapatan</span>
+                <div class="flap-content">
+                  Pada syarat <strong>FOB Destination</strong>, risiko dan kepemilikan barang baru berpindah saat barang tiba di lokasi pembeli (2 Jan 2024). Mencatatnya di 2023 melanggar asersi <i>Cutoff</i> (Pisah Batas).
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        tag: "BAB 3 — PENGUJIAN AKURASI NOMINAL",
+        title: "AJE-02: Transposition Error INV-10204",
+        leftHtml: `
+          <p>Prosedur konfirmasi piutang positif yang dikirimkan kepada <strong>CV Makmur Sejahtera (CUST-04)</strong> mengungkapkan adanya selisih pencatatan nominal.</p>
+          <p>Transaksi penjualan riil sesuai faktur disetujui sebesar <strong>Rp213.000.000</strong> (sebelum PPN), namun staf akuntansi mencatatnya di Jurnal Penjualan sebesar <strong>Rp240.000.000</strong> (kesalahan ketik/transposisi angka).</p>
+          <div class="sticky-note">
+            ✏️ <strong>Usulan Jurnal Penyesuaian (AJE-02):</strong>
+            <table class="journal-table">
+              <tr><td>(D) Penjualan Kotor</td><td class="num">Rp 27.000.000</td><td></td></tr>
+              <tr><td>(D) Utang PPN Keluaran (11%)</td><td class="num">Rp 2.970.000</td><td></td></tr>
+              <tr><td>&nbsp;&nbsp;&nbsp;(K) Piutang Usaha</td><td></td><td class="num">Rp 29.970.000</td></tr>
+            </table>
+          </div>
+        `,
+        getRightHtml: () => {
+          const m = calculateMetrics();
+          return `
+            <div class="popup-card" style="border-top-color:#d97706;">
+              <h3>📏 Mikrometer Akurasi INV-10204</h3>
+              <p style="font-size:0.8rem; color:#64748b;">Uji dampak koreksi selisih transposisi Rp27.000.000 (+PPN Rp2.970.000).</p>
+              
+              <div class="interactive-control">
+                <div class="control-label">
+                  <span>Proporsi Koreksi AJE-02:</span>
+                  <span id="txt-aje2" style="color:#0284c7;">${auditState.aje2Pct}%</span>
+                </div>
+                <input type="range" id="slider-aje2" min="0" max="100" value="${auditState.aje2Pct}" oninput="handleSlider('aje2', this.value)">
+              </div>
+
+              <div class="readout-badge">
+                <span>Koreksi Piutang AJE-02:</span>
+                <span id="readout-aje2" style="color:#d97706;">${formatRp(m.corrAje2)}</span>
+              </div>
+              <div class="readout-badge" style="margin-top:6px;">
+                <span>Piutang Bruto Setelah AJE-01 & 02:</span>
+                <span id="gross-after-2" style="color:#0f172a;">${formatRp(m.grossARPerAudit)}</span>
+              </div>
+            </div>
+
+            <div class="flap-container">
+              <div class="flap-header">💡 TIPS DETEKSI TRANSPOSITION ERROR</div>
+              <div class="flap-body" onclick="toggleFlap(this)">
+                Bagaimana cara cepat mendeteksi bahwa selisih Rp27.000.000 adalah kesalahan transposisi digit?
+                <span class="flap-toggle-hint">👇 Klik untuk membuka trik matematika auditor</span>
+                <div class="flap-content">
+                  <strong>Aturan Pembagi 9:</strong> Selisih Rp240.000.000 &minus; Rp213.000.000 = <strong>Rp27.000.000</strong>. Karena 27 habis dibagi 9 (27 &divide; 9 = 3), selisih ini merupakan indikasi klasik pertukaran posisi dua digit angka yang berdekatan!
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        tag: "BAB 4 — NILAI REALISASI BERSIH (NRV)",
+        title: "AJE-03: Penyesuaian Cadangan Kerugian (CKPN)",
+        leftHtml: `
+          <p>Sesuai <strong>SA 540 / Arens Ch 16</strong>, Piutang Usaha wajib disajikan di neraca sebesar Nilai Realisasi Bersih (<i>Net Realizable Value</i> / NRV).</p>
+          <p>Saldo Cadangan Kerugian Piutang (CKPN) Unaudited sebesar <strong>Rp43.500.000</strong> dinilai kurang memadai setelah mengevaluasi analisis umur piutang (<i>Aging Schedule</i>) yang menunggak &gt; 60 hari.</p>
+          <p>Auditor mengestimasi kebutuhan CKPN akhir sebesar <strong>Rp62.400.000</strong> (~5,92% dari saldo bruto per audit Rp1.053.730.000), sehingga diperlukan penambahan CKPN sebesar <strong>Rp18.900.000</strong>.</p>
+          <div class="sticky-note">
+            📉 <strong>Usulan Jurnal Penyesuaian (AJE-03):</strong>
+            <table class="journal-table">
+              <tr><td>(D) Beban Kerugian Piutang</td><td class="num">Rp 18.900.000</td><td></td></tr>
+              <tr><td>&nbsp;&nbsp;&nbsp;(K) Cadangan Kerugian Piutang (CKPN)</td><td></td><td class="num">Rp 18.900.000</td></tr>
+            </table>
+          </div>
+        `,
+        getRightHtml: () => {
+          const m = calculateMetrics();
+          return `
+            <div class="popup-card" style="border-top-color:#16a34a;">
+              <h3>💧 Damper CKPN & Kalkulator NRV</h3>
+              <p style="font-size:0.8rem; color:#64748b;">Nilai NRV di bawah ini terhubung langsung dengan pengaturan slider di Bab 2, 3, dan 4.</p>
+              
+              <div class="interactive-control">
+                <div class="control-label">
+                  <span>Proporsi Penambahan CKPN (AJE-03):</span>
+                  <span id="txt-aje3" style="color:#0284c7;">${auditState.aje3Pct}%</span>
+                </div>
+                <input type="range" id="slider-aje3" min="0" max="100" value="${auditState.aje3Pct}" oninput="handleSlider('aje3', this.value)">
+              </div>
+
+              <div class="readout-badge">
+                <span>Piutang Bruto Per Audit:</span>
+                <span id="nrv-gross">${formatRp(m.grossARPerAudit)}</span>
+              </div>
+              <div class="readout-badge" style="margin-top:6px;">
+                <span>Dikurangi: CKPN Per Audit:</span>
+                <span id="nrv-ckpn" style="color:#dc2626;">(${formatRp(m.ckpnPerAudit)})</span>
+              </div>
+              <div class="readout-badge" style="margin-top:8px; background:#dcfce7; border:1px solid #86efac;">
+                <span style="color:#14532d;">Piutang Neto (NRV):</span>
+                <span id="readout-nrv" style="color:#15803d; font-size:0.95rem;">${formatRp(m.nrvPerAudit)}</span>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        tag: "BAB 5 — EVALUASI OPINI & CHALLENGE",
+        title: "Formulasi Opini Audit SA 700",
+        leftHtml: `
+          <p>Tahap akhir audit adalah mengevaluasi akumulasi salah saji yang tidak dikoreksi (<i>Summary of Unadjusted Differences</i>) terhadap ambang batas <strong>Tolerable Exception (Rp93.750.000)</strong>.</p>
+          <p>Karena Manajemen PT NDM <strong>menyetujui dan membukukan seluruh usulan koreksi (AJE-01 s.d. AJE-03)</strong>, total salah saji yang tidak dikoreksi menjadi <strong>Rp0</strong>.</p>
+          <div style="background:#f0fdf4; border:1.5px solid #16a34a; padding:14px; border-radius:8px; color:#15803d; font-weight:700; font-size:0.85rem; line-height:1.5;">
+            ✅ Kesimpulan Opini KAP Reza, Ahmad & Rekan:<br>
+            Opini Wajar Tanpa Pengecualian dengan Paragraf Penekanan Suatu Hal (Unmodified Opinion with Emphasis of Matter).
+          </div>
+        `,
+        getRightHtml: () => {
+          const m = calculateMetrics();
+          const isOverTE = m.uncorrectedMisstatement > CONSTANTS.te;
+          return `
+            <div class="popup-card" style="border-top-color:${isOverTE ? '#dc2626' : '#16a34a'};">
+              <h3>📊 Status Simulasi Anda Saat Ini</h3>
+              <div class="readout-badge" style="background:${isOverTE ? '#fee2e2' : '#dcfce7'};">
+                <span>Salah Saji Belum Dikoreksi:</span>
+                <span style="color:${isOverTE ? '#dc2626' : '#15803d'};">${formatRp(m.uncorrectedMisstatement)}</span>
+              </div>
+              <p style="font-size:0.78rem; margin-top:6px; color:#475569;">
+                ${isOverTE 
+                  ? '⚠️ Peringatan: Pada simulasi Anda saat ini, salah saji yang tersisa masih melampaui TE (Rp93,75 juta)!' 
+                  : '✅ Aman: Seluruh koreksi material telah diakomodasi di bawah batas TE (Rp93,75 juta).'}
+              </p>
+            </div>
+
+            <div class="popup-card" style="border-top-color:#0284c7;">
+              <h3>🏆 Tantangan Pemahaman Audit</h3>
+              <p style="font-size:0.83rem; margin-bottom:10px;">Jika manajemen <strong>MENOLAK</strong> membukukan AJE-01 (salah saji Rp366,3 juta &gt; TE Rp93,75 juta, namun tidak pervasif), opini apa yang wajib diterbitkan auditor sesuai SA 705?</p>
+              <button class="quiz-btn" onclick="checkAnswer(this, false)">A. Opini Wajar Tanpa Pengecualian (Unmodified)</button>
+              <button class="quiz-btn" onclick="checkAnswer(this, true)">B. Opini Wajar Dengan Pengecualian (Qualified Opinion)</button>
+              <button class="quiz-btn" onclick="checkAnswer(this, false)">C. Opini Tidak Menyatakan Pendapat (Disclaimer)</button>
+              <p id="quiz-feedback" style="font-size:0.8rem; font-weight:700; margin-top:8px; line-height:1.4;"></p>
+            </div>
+          `;
+        }
+      }
+    ];
+
+    let currentChapter = 0;
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    // REALISTIC PAPER FLIP SOUND USING FILTERED WHITE NOISE
+    function playPaperSound() {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const duration = 0.18;
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(2200, audioCtx.currentTime + duration);
+        filter.Q.value = 1.2;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.14, audioCtx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        noise.start();
+        noise.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function triggerFlipAnimation(direction) {
+      const leaf = document.getElementById('flip-leaf');
+      leaf.classList.remove('flip-next', 'flip-prev');
+      void leaf.offsetWidth; // trigger reflow
+      if (direction > 0) {
+        leaf.classList.add('flip-next');
+      } else if (direction < 0) {
+        leaf.classList.add('flip-prev');
+      }
+    }
+
+    function renderChapter(direction = 0) {
+      if (direction !== 0) {
+        triggerFlipAnimation(direction);
+        playPaperSound();
+      }
+
+      const ch = chapters[currentChapter];
+      document.getElementById('page-left-content').innerHTML = `
+        <div class="chapter-tag">${ch.tag}</div>
+        <h2>${ch.title}</h2>
+        ${ch.leftHtml}
+      `;
+      document.getElementById('page-right-content').innerHTML = ch.getRightHtml();
+      document.getElementById('page-num').innerText = `Bab ${currentChapter + 1} dari ${chapters.length}`;
+      
+      document.getElementById('btn-prev').disabled = currentChapter === 0;
+      document.getElementById('btn-next').disabled = currentChapter === chapters.length - 1;
+
+      // Update active tab
+      const tabs = document.querySelectorAll('.tab-btn');
+      tabs.forEach((tab, idx) => {
+        tab.classList.toggle('active', idx === currentChapter);
+      });
+    }
+
+    function changeChapter(dir) {
+      const target = currentChapter + dir;
+      if (target < 0 || target >= chapters.length) return;
+      currentChapter = target;
+      renderChapter(dir);
+    }
+
+    function goToChapter(index) {
+      if (index === currentChapter) return;
+      const dir = index > currentChapter ? 1 : -1;
+      currentChapter = index;
+      renderChapter(dir);
+    }
+
+    function handleSlider(key, val) {
+      const numVal = parseInt(val, 10);
+      if (key === 'aje1') auditState.aje1Pct = numVal;
+      if (key === 'aje2') auditState.aje2Pct = numVal;
+      if (key === 'aje3') auditState.aje3Pct = numVal;
+
+      const m = calculateMetrics();
+
+      if (key === 'aje1') {
+        document.getElementById('txt-aje1').innerText = `${numVal}%`;
+        document.getElementById('readout-aje1').innerText = formatRp(m.corrAje1);
+        document.getElementById('rem-aje1').innerText = formatRp(CONSTANTS.aje1AR - m.corrAje1);
+      } else if (key === 'aje2') {
+        document.getElementById('txt-aje2').innerText = `${numVal}%`;
+        document.getElementById('readout-aje2').innerText = formatRp(m.corrAje2);
+        document.getElementById('gross-after-2').innerText = formatRp(m.grossARPerAudit);
+      } else if (key === 'aje3') {
+        document.getElementById('txt-aje3').innerText = `${numVal}%`;
+        document.getElementById('nrv-gross').innerText = formatRp(m.grossARPerAudit);
+        document.getElementById('nrv-ckpn').innerText = `(${formatRp(m.ckpnPerAudit)})`;
+        document.getElementById('readout-nrv').innerText = formatRp(m.nrvPerAudit);
+      }
+    }
+
+    function resetSimulation() {
+      auditState.aje1Pct = 100;
+      auditState.aje2Pct = 100;
+      auditState.aje3Pct = 100;
+      renderChapter(0);
+      playPaperSound();
+    }
+
+    function toggleFlap(elem) {
+      if (!elem.classList.contains('open')) {
+        elem.classList.add('open');
+        playPaperSound();
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('btn-audio').innerText = audioEnabled ? "🔊 Suara: AKTIF" : "🔇 Suara: MATI";
+    }
+
+    function toggleTeacherMode() {
+      document.body.classList.toggle('teacher-mode');
+      const btn = document.getElementById('btn-teacher');
+      btn.classList.toggle('active');
+    }
+
+    function checkAnswer(btnElem, isCorrect) {
+      const allBtns = document.querySelectorAll('.quiz-btn');
+      allBtns.forEach(b => b.classList.remove('correct', 'wrong'));
+
+      const feedback = document.getElementById('quiz-feedback');
+      if (isCorrect) {
+        btnElem.classList.add('correct');
+        feedback.innerText = "✅ TEPAT SEKALI! Karena salah saji material (> TE) namun tidak pervasif ke seluruh laporan keuangan, auditor menerbitkan Opini Wajar Dengan Pengecualian (Qualified Opinion).";
+        feedback.style.color = "#15803d";
+      } else {
+        btnElem.classList.add('wrong');
+        feedback.innerText = "❌ KURANG TEPAT. Perhatikan bahwa salah saji Rp366,3 juta melampaui TE, tetapi hanya berdampak spesifik pada siklus pendapatan/piutang (material namun tidak pervasif).";
+        feedback.style.color = "#dc2626";
+      }
+    }
+
+    // KEYBOARD NAVIGATION SUPPORT
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeChapter(1);
+      if (e.key === 'ArrowLeft') changeChapter(-1);
+    });
+
+    // INITIAL RENDER
+    renderChapter(0);
+  </script>
+</body>
+</html>

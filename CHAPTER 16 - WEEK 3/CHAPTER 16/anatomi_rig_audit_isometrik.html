@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Rig Audit Isometrik Interaktif - PT NDM</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              bg: '#090d16',
+              card: '#111827',
+              border: '#1f2937',
+              cyan: '#38bdf8',
+              amber: '#fbbf24',
+              green: '#34d399',
+              red: '#f87171',
+              purple: '#a78bfa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .glow-cyan {
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .glow-amber {
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.25);
+    }
+
+    .glow-green {
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.25);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1322;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+
+    /* Custom Range Slider */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]:focus {
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 8px;
+      cursor: pointer;
+      background: #1f2937;
+      border-radius: 4px;
+      border: 1px solid #374151;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      -webkit-appearance: none;
+      margin-top: -5px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      transition: transform 0.1s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Tooltip styling */
+    .tooltip {
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .has-tooltip:hover .tooltip {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Animation pulse for indicators */
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    .pulse-effect {
+      animation: pulse-slow 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 md:p-6 text-slate-200">
+
+  <!-- TOP HEADER / NAV BAR -->
+  <header class="max-w-7xl w-full mx-auto mb-6 glass-panel rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-2xl border border-slate-800">
+    <div class="flex items-center gap-3">
+      <div class="p-3 bg-cyan-950/60 border border-cyan-500/30 rounded-xl text-cyan-400">
+        <i data-lucide="layers" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-lg md:text-xl text-white tracking-tight">RIG INSPEKSI AUDIT ISOMETRIK</h1>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-semibold">FIG 1.1</span>
+        </div>
+        <p class="text-xs text-slate-400 flex items-center gap-2">
+          <span>PT NDM Tbk</span>
+          <span class="text-slate-600">•</span>
+          <span>Tahun Buku 2023</span>
+          <span class="text-slate-600">•</span>
+          <span class="text-emerald-400 font-medium flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i> Standar SA 300 / 505 / 700</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Actions & Stats Badges -->
+    <div class="flex items-center gap-2 flex-wrap justify-end">
+      <button onclick="resetSliders()" class="px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium rounded-lg text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span>Reset Slider</span>
+      </button>
+      <button onclick="applyPreset('perfect')" class="px-3 py-2 bg-emerald-950/40 hover:bg-emerald-900/50 text-xs font-medium rounded-lg text-emerald-400 border border-emerald-800/50 transition flex items-center gap-1.5">
+        <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+        <span>Adj. 100% (WTP)</span>
+      </button>
+      <button onclick="applyPreset('zero')" class="px-3 py-2 bg-red-950/40 hover:bg-red-900/50 text-xs font-medium rounded-lg text-red-400 border border-red-800/50 transition flex items-center gap-1.5">
+        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+        <span>Unadjusted (0%)</span>
+      </button>
+      <button onclick="toggleAuditReport()" class="px-3.5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-cyan-950/50 transition flex items-center gap-1.5">
+        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+        <span>Laporan Audit</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-6">
+    
+    <!-- LEFT PANEL: SVG ISOMETRIC VIEWPORT (7 Cols on LG) -->
+    <section class="lg:col-span-7 glass-panel rounded-2xl border border-slate-800 overflow-hidden flex flex-col shadow-2xl relative">
+      
+      <!-- Top Viewport Control Bar -->
+      <div class="px-5 py-3 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="text-xs font-semibold tracking-wider text-slate-300 uppercase font-mono">Simulasi Visual Rig Isometrik</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-400">
+          <button onclick="setZoom(1.1)" class="p-1 hover:text-white rounded bg-slate-800/50 border border-slate-700/50"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+          <button onclick="setZoom(0.9)" class="p-1 hover:text-white rounded bg-slate-800/50 border border-slate-700/50"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+          <button onclick="resetZoom()" class="p-1 hover:text-white rounded bg-slate-800/50 border border-slate-700/50"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+
+      <!-- SVG Container -->
+      <div class="p-6 flex justify-center items-center bg-radial-gradient min-h-[420px] relative overflow-hidden select-none" id="viewport-box">
+        
+        <!-- Background Grid Pattern -->
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+
+        <!-- SVG ISOMETRIC RIG -->
+        <svg id="isometric-svg" viewBox="0 0 650 500" class="w-full h-auto max-h-[480px] transition-transform duration-300 ease-out" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Shading Linear Gradients for Isometric Steel Plates -->
+            <linearGradient id="steel-top" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <linearGradient id="steel-left" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="steel-right" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+
+            <linearGradient id="accent-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+
+            <linearGradient id="cyan-glow-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.3"/>
+            </linearGradient>
+
+            <!-- Drop Shadows -->
+            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000000" flood-opacity="0.6"/>
+            </filter>
+          </defs>
+
+          <!-- ISOMETRIC BASE DECK -->
+          <g id="base-plate" filter="url(#shadow)">
+            <!-- Top Face Plate -->
+            <polygon points="325,80 570,200 325,320 80,200" fill="url(#steel-top)" stroke="#475569" stroke-width="1.5"/>
+            <!-- Left Side Plate -->
+            <polygon points="80,200 325,320 325,345 80,225" fill="url(#steel-left)" stroke="#334155" stroke-width="1"/>
+            <!-- Right Side Plate -->
+            <polygon points="325,320 570,200 570,225 325,345" fill="url(#steel-right)" stroke="#334155" stroke-width="1"/>
+
+            <!-- Grid Lines / Calibrated Ticks -->
+            <path d="M 141,230 L 386,110 M 202,260 L 447,140 M 263,290 L 508,170" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+            <path d="M 263,110 L 508,230 M 202,140 L 447,260 M 141,170 L 386,290" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,4"/>
+
+            <!-- Subledger Status Label on Base Plate -->
+            <text x="325" y="275" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" font-family="sans-serif" letter-spacing="1">
+              BASE: SUBLEDGER PIUTANG UNAUDITED (RP 1,450,000,000)
+            </text>
+          </g>
+
+          <!-- STASIUN 1: PISTON THREE-WAY MATCHING (AJE-01: Cutoff & Fiktif) -->
+          <g id="stasiun-piston" class="has-tooltip cursor-pointer">
+            <!-- Base Housing -->
+            <polygon points="170,180 210,200 170,220 130,200" fill="#475569" stroke="#64748b"/>
+            <polygon points="130,200 170,220 170,240 130,220" fill="#334155"/>
+            <polygon points="170,220 210,200 210,220 170,240" fill="#1e293b"/>
+            <text x="170" y="232" fill="#94a3b8" font-size="9" text-anchor="middle" font-weight="bold">STASIUN 1</text>
+
+            <!-- Animated Piston Shaft & Head -->
+            <g id="piston-head" class="transition-transform duration-500 ease-out">
+              <line x1="170" y1="180" x2="170" y2="110" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+              <line x1="170" y1="180" x2="170" y2="110" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+              
+              <!-- Piston Cylinder Top -->
+              <polygon points="170,100 195,112 170,124 145,112" fill="url(#accent-gold)" stroke="#d97706" stroke-width="1.5"/>
+              <polygon points="145,112 170,124 170,132 145,120" fill="#b45309"/>
+              <polygon points="170,124 195,112 195,120 170,132" fill="#78350f"/>
+            </g>
+
+            <!-- Marker Node for AJE-01 -->
+            <circle cx="170" cy="90" r="14" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+            <text x="170" y="94" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">AJE-1</text>
+          </g>
+
+          <!-- STASIUN 2: DIAL MIKROMETER TRANSPOSE (AJE-02: Transposition Error INV-10204) -->
+          <g id="stasiun-dial" transform="translate(155, 65)" class="has-tooltip cursor-pointer">
+            <!-- Shaft Base -->
+            <polygon points="170,180 200,195 170,210 140,195" fill="#334155" stroke="#475569"/>
+            <line x1="170" y1="180" x2="170" y2="125" stroke="#94a3b8" stroke-width="5"/>
+
+            <!-- Gauge Ring Outer -->
+            <ellipse cx="170" cy="115" rx="36" ry="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+            <!-- Gauge Dial Inner Scale Marks -->
+            <ellipse cx="170" cy="115" rx="28" ry="16" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+
+            <!-- Animated Dial Needle -->
+            <line id="dial-needle" x1="170" y1="115" x2="190" y2="105" stroke="#f87171" stroke-width="3" stroke-linecap="round" class="transition-transform duration-500 origin-[170px_115px]"/>
+            <circle cx="170" cy="115" r="4" fill="#f87171"/>
+
+            <!-- Label Indicator -->
+            <circle cx="170" cy="78" r="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="170" y="82" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">AJE-2</text>
+          </g>
+
+          <!-- STASIUN 3: DAMPER CKPN AGING (AJE-03: CADANGAN KERUGIAN PENURUNAN NILAI) -->
+          <g id="stasiun-damper" transform="translate(-50, 65)" class="has-tooltip cursor-pointer">
+            <!-- Damper Tank Base -->
+            <polygon points="380,210 415,227 380,244 345,227" fill="#334155" stroke="#475569"/>
+            <!-- Tank Glass Wall -->
+            <path d="M 345,227 L 345,150 A 35 18 0 0 1 415 150 L 415,227" fill="rgba(30, 41, 59, 0.4)" stroke="#475569" stroke-width="1.5"/>
+
+            <!-- Animated Fluid Level Chamber -->
+            <g id="fluid-level" class="transition-transform duration-500 ease-out">
+              <polygon points="380,190 408,204 380,218 352,204" fill="url(#cyan-glow-grad)" stroke="#38bdf8" stroke-width="1"/>
+              <path d="M 352,204 L 352,220 A 28 14 0 0 0 408 220 L 408,204" fill="#0284c7" opacity="0.6"/>
+            </g>
+
+            <!-- Damper Tank Top Cap -->
+            <ellipse cx="380" cy="148" rx="35" ry="18" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="380" cy="118" r="14" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+            <text x="380" y="122" fill="#a78bfa" font-size="10" font-weight="bold" text-anchor="middle">AJE-3</text>
+          </g>
+
+          <!-- STASIUN OPINI AUDIT UTAMA (SA 700 - INDIKATOR DISPLAY HASIL) -->
+          <g id="opini-display" transform="translate(10, 0)">
+            <!-- Outer Glow Box -->
+            <rect id="opini-box" x="220" y="20" width="210" height="58" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="2" class="transition-colors duration-300"/>
+            
+            <!-- Header Label -->
+            <text x="325" y="38" fill="#9ca3af" font-size="10" font-weight="700" text-anchor="middle" font-family="sans-serif" letter-spacing="1.5">STATUS OPINI AUDIT (SA 700)</text>
+            
+            <!-- Status Result Text -->
+            <text id="opini-text" x="325" y="58" fill="#34d399" font-size="13" font-weight="800" text-anchor="middle" font-family="sans-serif">
+              WTP (Wajar Tanpa Pengecualian)
+            </text>
+          </g>
+        </svg>
+
+        <!-- Dynamic Overlay Tooltip Info Card -->
+        <div class="absolute bottom-4 left-4 right-4 bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 backdrop-blur text-xs flex flex-wrap justify-between items-center gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-cyan-400"></i>
+            <span class="text-slate-300 font-medium">Geser slider di samping untuk mensimulasikan dampak penyesuaian (AJE) terhadap saldo audit.</span>
+          </div>
+          <div class="flex items-center gap-4 text-[11px] font-mono">
+            <span class="text-amber-400 font-semibold">● Stasiun 1: Cutoff</span>
+            <span class="text-cyan-400 font-semibold">● Stasiun 2: Transposisi</span>
+            <span class="text-purple-400 font-semibold">● Stasiun 3: CKPN</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Live Isometric Mechanical Status Bar -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/70 grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Piston Cutoff</span>
+          <span id="piston-status" class="font-mono font-semibold text-amber-400">100% Calibrated</span>
+        </div>
+        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Dial Mikrometer</span>
+          <span id="dial-status" class="font-mono font-semibold text-cyan-400">0.00mm Deviation</span>
+        </div>
+        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Damper CKPN</span>
+          <span id="damper-status" class="font-mono font-semibold text-purple-400">5.70% Rate (Full)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: AUDIT CONTROLS & CALCULATIONS (5 Cols on LG) -->
+    <section class="lg:col-span-5 flex flex-col gap-6">
+      
+      <!-- CONTROLS CARD -->
+      <div class="glass-panel rounded-2xl border border-slate-800 p-5 shadow-2xl flex flex-col gap-5">
+        
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i>
+            <h2 class="font-bold text-sm text-white uppercase tracking-wider font-mono">Pengujian Audit Substantif</h2>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-mono">KONTROL AJE</span>
+        </div>
+
+        <!-- SLIDER 1: AJE-01 -->
+        <div class="space-y-2 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/80 hover:border-amber-500/30 transition">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              AJE-01: Cutoff & Penjualan Fiktif
+            </span>
+            <span class="font-mono font-bold text-amber-400 px-2 py-0.5 rounded bg-amber-950/40 border border-amber-800/40" id="val-aje1">100%</span>
+          </div>
+          <input type="range" id="slider-aje1" min="0" max="100" value="100" class="w-full">
+          <div class="flex justify-between text-[10px] font-mono text-slate-400">
+            <span>Ditolak (Rp 0)</span>
+            <span>Maks: -Rp 366.300.000</span>
+          </div>
+        </div>
+
+        <!-- SLIDER 2: AJE-02 -->
+        <div class="space-y-2 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/80 hover:border-cyan-500/30 transition">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              AJE-02: Transposition Error (INV-10204)
+            </span>
+            <span class="font-mono font-bold text-cyan-400 px-2 py-0.5 rounded bg-cyan-950/40 border border-cyan-800/40" id="val-aje2">100%</span>
+          </div>
+          <input type="range" id="slider-aje2" min="0" max="100" value="100" class="w-full">
+          <div class="flex justify-between text-[10px] font-mono text-slate-400">
+            <span>Ditolak (Rp 0)</span>
+            <span>Maks: -Rp 29.970.000</span>
+          </div>
+        </div>
+
+        <!-- SLIDER 3: AJE-03 -->
+        <div class="space-y-2 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/80 hover:border-purple-500/30 transition">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+              AJE-03: Penyesuaian CKPN (Cadangan 5,7%)
+            </span>
+            <span class="font-mono font-bold text-purple-400 px-2 py-0.5 rounded bg-purple-950/40 border border-purple-800/40" id="val-aje3">100%</span>
+          </div>
+          <input type="range" id="slider-aje3" min="0" max="100" value="100" class="w-full">
+          <div class="flex justify-between text-[10px] font-mono text-slate-400">
+            <span>Ditolak (Rp 0)</span>
+            <span>Maks Tambahan: -Rp 18.900.000</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FINANCIAL SUMMARY READOUT CARD -->
+      <div class="glass-panel rounded-2xl border border-slate-800 p-5 shadow-2xl flex flex-col gap-4">
+        
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calculator" class="w-4 h-4 text-emerald-400"></i>
+            <h2 class="font-bold text-sm text-white uppercase tracking-wider font-mono">Ringkasan Saldo Audit Real-Time</h2>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono">IDR (RP)</span>
+        </div>
+
+        <div class="space-y-2.5 font-mono text-xs">
+          <div class="flex justify-between items-center p-2 rounded bg-slate-900/50">
+            <span class="text-slate-400">1. Piutang Bruto Unaudited:</span>
+            <span class="font-semibold text-slate-200">Rp 1.450.000.000</span>
+          </div>
+          
+          <div class="flex justify-between items-center p-2 rounded bg-slate-900/50">
+            <span class="text-slate-400">2. Koreksi Korektif AJE-01 + 02:</span>
+            <span class="font-semibold text-red-400" id="readout-aje-bruto">-Rp 396.270.000</span>
+          </div>
+
+          <div class="flex justify-between items-center p-2 rounded bg-slate-900/80 border border-slate-800">
+            <span class="text-slate-300 font-sans font-medium">3. Piutang Bruto Per Audit:</span>
+            <span class="font-bold text-cyan-300" id="readout-bruto-audit">Rp 1.053.730.000</span>
+          </div>
+
+          <div class="flex justify-between items-center p-2 rounded bg-slate-900/50">
+            <span class="text-slate-400">4. Total CKPN (Awal + Adj AJE-03):</span>
+            <span class="font-semibold text-amber-400" id="readout-ckpn">-Rp 62.400.000</span>
+          </div>
+
+          <div class="my-2 border-t border-slate-800"></div>
+
+          <!-- Final Net Receivable -->
+          <div class="p-3.5 rounded-xl bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/40 flex justify-between items-center shadow-lg">
+            <div>
+              <span class="text-[11px] font-sans font-bold text-emerald-400 uppercase tracking-wider block">PIUTANG USAHA NETO</span>
+              <span class="text-[10px] font-sans text-slate-400">Nilai Realisasi Bersih (NRV)</span>
+            </div>
+            <span class="text-lg font-bold text-emerald-300 font-mono tracking-tight" id="readout-neto">Rp 991.330.000</span>
+          </div>
+        </div>
+
+        <!-- OPINION & COMPLIANCE STATUS BOX -->
+        <div id="status-box" class="p-3.5 rounded-xl text-center text-xs font-semibold font-sans tracking-wide border transition-all duration-300 flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>SELURUH AJE TELAH DIBUKUKAN (OPINI WTP)</span>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TABULAR SECTION: BREAKDOWN AUDIT & JURNAL AJE -->
+  <section class="max-w-7xl w-full mx-auto mb-6 glass-panel rounded-2xl border border-slate-800 p-5 shadow-2xl">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-4">
+      <div>
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5 text-cyan-400"></i>
+          Rincian Jurnal Penyesuaian Audit (Audit Adjusting Journal Entries)
+        </h3>
+        <p class="text-xs text-slate-400 mt-1">Matriks koreksi pembukuan berdasarkan bukti konfirmasi positif (SA 505) dan uji pisah batas.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportAuditData()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Ekspor CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Table of AJEs -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs font-sans">
+        <thead class="bg-slate-900/80 text-slate-400 font-mono uppercase tracking-wider border-b border-slate-800">
+          <tr>
+            <th class="p-3">Kode AJE</th>
+            <th class="p-3">Uraian Transaksi & Standar Audit</th>
+            <th class="p-3">Akun Debet</th>
+            <th class="p-3">Akun Kredit</th>
+            <th class="p-3 text-right">Nilai Maksimal AJE</th>
+            <th class="p-3 text-right">Nilai Teraplikasi</th>
+            <th class="p-3 text-center">Status Pembukuan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60 font-mono">
+          <!-- AJE-01 Row -->
+          <tr class="hover:bg-slate-900/30 transition">
+            <td class="p-3 font-bold text-amber-400">AJE-01</td>
+            <td class="p-3 font-sans">
+              <span class="font-semibold text-slate-200 block">Koreksi Penjualan Fiktif & Pisah Batas (Cutoff)</span>
+              <span class="text-[10px] text-slate-400">Faktur #INV-10199 dikirim Jan 2024 (SA 505 / Cutoff Test)</span>
+            </td>
+            <td class="p-3 text-slate-300">Penjualan / PPN Keluaran</td>
+            <td class="p-3 text-slate-300">Piutang Usaha</td>
+            <td class="p-3 text-right text-slate-400">Rp 366.300.000</td>
+            <td class="p-3 text-right font-bold text-amber-300" id="aje1-table-val">Rp 366.300.000</td>
+            <td class="p-3 text-center" id="aje1-table-status">
+              <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">Dibukukan</span>
+            </td>
+          </tr>
+
+          <!-- AJE-02 Row -->
+          <tr class="hover:bg-slate-900/30 transition">
+            <td class="p-3 font-bold text-cyan-400">AJE-02</td>
+            <td class="p-3 font-sans">
+              <span class="font-semibold text-slate-200 block">Koreksi Kesalahan Transposisi (Transposition Error)</span>
+              <span class="text-[10px] text-slate-400">Salah catat Faktur #INV-10204 (Rp 63.300.000 vs Rp 33.330.000)</span>
+            </td>
+            <td class="p-3 text-slate-300">Koreksi Penjualan</td>
+            <td class="p-3 text-slate-300">Piutang Usaha</td>
+            <td class="p-3 text-right text-slate-400">Rp 29.970.000</td>
+            <td class="p-3 text-right font-bold text-cyan-300" id="aje2-table-val">Rp 29.970.000</td>
+            <td class="p-3 text-center" id="aje2-table-status">
+              <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">Dibukukan</span>
+            </td>
+          </tr>
+
+          <!-- AJE-03 Row -->
+          <tr class="hover:bg-slate-900/30 transition">
+            <td class="p-3 font-bold text-purple-400">AJE-03</td>
+            <td class="p-3 font-sans">
+              <span class="font-semibold text-slate-200 block">Penyesuaian Cadangan Kerugian Piutang (CKPN)</span>
+              <span class="text-[10px] text-slate-400">Penyesuaian tingkat risiko 5.7% berdasarkan umur piutang audit</span>
+            </td>
+            <td class="p-3 text-slate-300">Beban Kerugian Piutang</td>
+            <td class="p-3 text-slate-300">CKPN (Kontra Piutang)</td>
+            <td class="p-3 text-right text-slate-400">Rp 18.900.000</td>
+            <td class="p-3 text-right font-bold text-purple-300" id="aje3-table-val">Rp 18.900.000</td>
+            <td class="p-3 text-center" id="aje3-table-status">
+              <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">Dibukukan</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MODAL LAPORAN AUDIT SA 700 -->
+  <div id="modal-report" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex justify-center items-center p-4 hidden">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="award" class="w-5 h-5 text-emerald-400"></i>
+            Laporan Independent Auditor (SA 700)
+          </h3>
+          <p class="text-xs text-slate-400">Kantor Akuntan Publik (KAP) & Rekan — Klien: PT NDM Tbk</p>
+        </div>
+        <button onclick="toggleAuditReport()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed font-sans">
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+          <span class="text-slate-400 font-bold block mb-1">OPINI OPINIONS:</span>
+          <p id="modal-opini-body" class="text-emerald-300 font-semibold">
+            Menurut pendapat kami, laporan keuangan menyajikan secara wajar, dalam semua hal yang material, posisi keuangan PT NDM Tbk tanggal 31 Desember 2023 sesuai dengan Standar Akuntansi Keuangan di Indonesia.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-200 text-xs mb-1">BASIS OPINI & PENGUJIAN:</h4>
+          <p class="text-slate-400">
+            Kami melaksanakan audit berdasarkan Standar Audit (SA) yang ditetapkan oleh Institut Akuntan Publik Indonesia. Pengujian substantif piutang usaha mencakup konfirmasi langsung (SA 505), pengujian pisah batas (cutoff test), serta evaluasi kecukupan Cadangan Kerugian Penurunan Nilai (CKPN).
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
+          <h4 class="font-bold text-slate-200 text-xs mb-2">RINGKASAN HASIL AUDIT PIUTANG:</h4>
+          <ul class="space-y-1 font-mono text-[11px] text-slate-300">
+            <li class="flex justify-between"><span>• Piutang Unaudited:</span> <span>Rp 1.450.000.000</span></li>
+            <li class="flex justify-between text-red-400"><span>• Adjusting Journal Entries Disetujui:</span> <span id="modal-total-aje">-Rp 396.270.000</span></li>
+            <li class="flex justify-between text-cyan-300"><span>• Piutang Bruto Hasil Audit:</span> <span id="modal-bruto-audit">Rp 1.053.730.000</span></li>
+            <li class="flex justify-between text-purple-300"><span>• Total CKPN Ditetapkan:</span> <span id="modal-total-ckpn">Rp 62.400.000</span></li>
+            <li class="flex justify-between font-bold text-emerald-400 border-t border-slate-800 pt-1 mt-1"><span>• Piutang Neto Bersih:</span> <span id="modal-neto-audit">Rp 991.330.000</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-slate-800 pt-3">
+        <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg border border-slate-700 flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan
+        </button>
+        <button onclick="toggleAuditReport()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold rounded-lg">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl w-full mx-auto glass-panel rounded-xl p-4 text-center text-xs text-slate-500 border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-2">
+    <span>Simulasi Auditing Interaktif — Rig Audit Isometrik PT NDM</span>
+    <span class="font-mono text-[11px]">Sistem Terkalibrasi Standar SA 300 / SA 505 / SA 700</span>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Elements DOM
+    const slider1 = document.getElementById('slider-aje1');
+    const slider2 = document.getElementById('slider-aje2');
+    const slider3 = document.getElementById('slider-aje3');
+
+    const valAje1 = document.getElementById('val-aje1');
+    const valAje2 = document.getElementById('val-aje2');
+    const valAje3 = document.getElementById('val-aje3');
+
+    const readoutAjeBruto = document.getElementById('readout-aje-bruto');
+    const readoutBrutoAudit = document.getElementById('readout-bruto-audit');
+    const readoutCkpn = document.getElementById('readout-ckpn');
+    const readoutNeto = document.getElementById('readout-neto');
+    const statusBox = document.getElementById('status-box');
+
+    // Table Elements
+    const aje1TableVal = document.getElementById('aje1-table-val');
+    const aje2TableVal = document.getElementById('aje2-table-val');
+    const aje3TableVal = document.getElementById('aje3-table-val');
+    const aje1TableStatus = document.getElementById('aje1-table-status');
+    const aje2TableStatus = document.getElementById('aje2-table-status');
+    const aje3TableStatus = document.getElementById('aje3-table-status');
+
+    // Status Rig Mechanical Labels
+    const pistonStatus = document.getElementById('piston-status');
+    const dialStatus = document.getElementById('dial-status');
+    const damperStatus = document.getElementById('damper-status');
+
+    // SVG Mechanical Parts
+    const pistonHead = document.getElementById('piston-head');
+    const dialNeedle = document.getElementById('dial-needle');
+    const fluidLevel = document.getElementById('fluid-level');
+    const opiniBox = document.getElementById('opini-box');
+    const opiniText = document.getElementById('opini-text');
+    const svgElement = document.getElementById('isometric-svg');
+
+    // Audit Base Parameters (PT NDM 2023)
+    const basePiutangBruto = 1450000000;
+    const maxAje1 = 366300000;  // Cutoff & Fiktif
+    const maxAje2 = 29970000;   // Transposition Error
+    const maxAje3 = 18900000;   // Tambahan CKPN
+    const baseCkpn = 43500000;  // CKPN Saldo Awal Unaudited
+
+    let currentZoom = 1;
+
+    function formatRupiah(number) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(number);
+    }
+
+    function updateAuditCalculation() {
+      const p1 = slider1.value / 100;
+      const p2 = slider2.value / 100;
+      const p3 = slider3.value / 100;
+
+      // 1. Update Percent Labels
+      valAje1.innerText = `${slider1.value}%`;
+      valAje2.innerText = `${slider2.value}%`;
+      valAje3.innerText = `${slider3.value}%`;
+
+      // 2. Financial Computations
+      const currentAje1 = maxAje1 * p1;
+      const currentAje2 = maxAje2 * p2;
+      const currentAje3 = maxAje3 * p3;
+
+      const totalKoreksiBruto = currentAje1 + currentAje2;
+      const piutangBrutoPerAudit = basePiutangBruto - totalKoreksiBruto;
+      const totalCkpn = baseCkpn + currentAje3;
+      const piutangNeto = piutangBrutoPerAudit - totalCkpn;
+
+      // 3. Update Readout UI
+      readoutAjeBruto.innerText = `-${formatRupiah(totalKoreksiBruto)}`;
+      readoutBrutoAudit.innerText = formatRupiah(piutangBrutoPerAudit);
+      readoutCkpn.innerText = `-${formatRupiah(totalCkpn)}`;
+      readoutNeto.innerText = formatRupiah(piutangNeto);
+
+      // 4. Update AJEs Table
+      aje1TableVal.innerText = formatRupiah(currentAje1);
+      aje2TableVal.innerText = formatRupiah(currentAje2);
+      aje3TableVal.innerText = formatRupiah(currentAje3);
+
+      updateRowStatus(aje1TableStatus, p1);
+      updateRowStatus(aje2TableStatus, p2);
+      updateRowStatus(aje3TableStatus, p3);
+
+      // 5. Update Isometric Mechanical Components
+      // Piston Movement (AJE-01 Cutoff)
+      const pistonY = (1 - p1) * 35; // Translate down if 0%
+      pistonHead.setAttribute('transform', `translate(0, ${pistonY})`);
+      pistonStatus.innerText = p1 === 1 ? '100% Calibrated' : `${(p1 * 100).toFixed(0)}% Shifted`;
+
+      // Dial Needle Rotation (AJE-02 Transposition)
+      const needleAngle = -45 + (p2 * 90); // Rotation degrees
+      dialNeedle.setAttribute('transform', `rotate(${needleAngle}, 170, 115)`);
+      dialStatus.innerText = p2 === 1 ? '0.00mm Deviation' : `+${((1 - p2) * 2.99).toFixed(2)}mm Error`;
+
+      // Fluid Damper Level (AJE-03 CKPN)
+      const fluidY = (1 - p3) * 20;
+      fluidLevel.setAttribute('transform', `translate(0, ${fluidY})`);
+      damperStatus.innerText = `${(3 + p3 * 2.7).toFixed(2)}% Rate`;
+
+      // 6. Update Audit Opinion (SA 700)
+      if (p1 === 1 && p2 === 1 && p3 === 1) {
+        // Complete Adjustment -> WTP
+        statusBox.className = "p-3.5 rounded-xl text-center text-xs font-semibold font-sans tracking-wide border transition-all duration-300 flex items-center justify-center gap-2 bg-emerald-950/60 border-emerald-500/40 text-emerald-300 shadow-lg shadow-emerald-950/40";
+        statusBox.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> SELURUH AJE TELAH DIBUKUKAN (OPINI WTP / UNQUALIFIED)`;
+
+        opiniBox.setAttribute('stroke', '#34d399');
+        opiniText.setAttribute('fill', '#34d399');
+        opiniText.textContent = "WTP (Wajar Tanpa Pengecualian)";
+
+        document.getElementById('modal-opini-body').textContent = "Menurut pendapat kami, laporan keuangan menyajikan secara wajar, dalam semua hal yang material, posisi keuangan PT NDM Tbk tanggal 31 Desember 2023 sesuai dengan Standar Akuntansi Keuangan di Indonesia (WTP dengan EOM).";
+        document.getElementById('modal-opini-body').className = "text-emerald-300 font-semibold";
+
+      } else if (p1 >= 0.5 && p2 >= 0.5 && p3 >= 0.5) {
+        // Partial Adjustment -> WDP (Qualified)
+        statusBox.className = "p-3.5 rounded-xl text-center text-xs font-semibold font-sans tracking-wide border transition-all duration-300 flex items-center justify-center gap-2 bg-amber-950/60 border-amber-500/40 text-amber-300 shadow-lg shadow-amber-950/40";
+        statusBox.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i> TERDAPAT AJE UNADJUSTED (OPINI WDP / QUALIFIED)`;
+
+        opiniBox.setAttribute('stroke', '#fbbf24');
+        opiniText.setAttribute('fill', '#fbbf24');
+        opiniText.textContent = "WDP (Wajar Dengan Pengecualian)";
+
+        document.getElementById('modal-opini-body').textContent = "Kecuali untuk dampak penyesuaian yang belum dibukukan terkait pisah batas dan cadangan kerugian piutang, laporan keuangan menyajikan secara wajar posisi keuangan PT NDM Tbk.";
+        document.getElementById('modal-opini-body').className = "text-amber-300 font-semibold";
+
+      } else {
+        // Severe Unadjusted -> Tidak Wajar (Adverse)
+        statusBox.className = "p-3.5 rounded-xl text-center text-xs font-semibold font-sans tracking-wide border transition-all duration-300 flex items-center justify-center gap-2 bg-red-950/60 border-red-500/40 text-red-300 shadow-lg shadow-red-950/40";
+        statusBox.innerHTML = `<i data-lucide="x-octagon" class="w-4 h-4 text-red-400"></i> SALAH SAJI MATERIAL UNADJUSTED (OPINI TIDAK WAJAR / ADVERSE)`;
+
+        opiniBox.setAttribute('stroke', '#f87171');
+        opiniText.setAttribute('fill', '#f87171');
+        opiniText.textContent = "TIDAK WAJAR (ADVERSE OPINION)";
+
+        document.getElementById('modal-opini-body').textContent = "Karena signifikansi dari salah saji material yang tidak disesuaikan oleh manajemen, laporan keuangan TIDAK menyajikan secara wajar posisi keuangan PT NDM Tbk.";
+        document.getElementById('modal-opini-body').className = "text-red-400 font-semibold";
+      }
+
+      // Update Modal Values
+      document.getElementById('modal-total-aje').innerText = `-${formatRupiah(totalKoreksiBruto)}`;
+      document.getElementById('modal-bruto-audit').innerText = formatRupiah(piutangBrutoPerAudit);
+      document.getElementById('modal-total-ckpn').innerText = formatRupiah(totalCkpn);
+      document.getElementById('modal-neto-audit').innerText = formatRupiah(piutangNeto);
+
+      lucide.createIcons();
+    }
+
+    function updateRowStatus(cellElement, ratio) {
+      if (ratio === 1) {
+        cellElement.innerHTML = `<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">100% Dibukukan</span>`;
+      } else if (ratio > 0) {
+        cellElement.innerHTML = `<span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-950 text-amber-400 border border-amber-800">${(ratio*100).toFixed(0)}% Parsial</span>`;
+      } else {
+        cellElement.innerHTML = `<span class="px-2 py-0.5 rounded-full text-[10px] bg-red-950 text-red-400 border border-red-800">Ditolak (0%)</span>`;
+      }
+    }
+
+    // Presets
+    function applyPreset(type) {
+      if (type === 'perfect') {
+        slider1.value = 100;
+        slider2.value = 100;
+        slider3.value = 100;
+      } else if (type === 'zero') {
+        slider1.value = 0;
+        slider2.value = 0;
+        slider3.value = 0;
+      }
+      updateAuditCalculation();
+    }
+
+    function resetSliders() {
+      applyPreset('perfect');
+    }
+
+    // Zoom Mechanics for SVG
+    function setZoom(factor) {
+      currentZoom *= factor;
+      if (currentZoom < 0.7) currentZoom = 0.7;
+      if (currentZoom > 1.6) currentZoom = 1.6;
+      svgElement.style.transform = `scale(${currentZoom})`;
+    }
+
+    function resetZoom() {
+      currentZoom = 1;
+      svgElement.style.transform = `scale(1)`;
+    }
+
+    // Modal Control
+    function toggleAuditReport() {
+      const modal = document.getElementById('modal-report');
+      modal.classList.toggle('hidden');
+    }
+
+    // Export Data CSV
+    function exportAuditData() {
+      const p1 = slider1.value;
+      const p2 = slider2.value;
+      const p3 = slider3.value;
+      
+      const csvContent = "data:text/csv;charset=utf-8," 
+        + "Kode AJE,Deskripsi,Maksimal AJE,Persentase Teraplikasi,Nilai Koreksi\n"
+        + `AJE-01,Cutoff & Penjualan Fiktif,366300000,${p1}%,${maxAje1 * (p1/100)}\n`
+        + `AJE-02,Transposition Error,29970000,${p2}%,${maxAje2 * (p2/100)}\n`
+        + `AJE-03,Penyesuaian CKPN,18900000,${p3}%,${maxAje3 * (p3/100)}\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "Audit_AJE_Summary_PT_NDM.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Event Listeners
+    slider1.addEventListener('input', updateAuditCalculation);
+    slider2.addEventListener('input', updateAuditCalculation);
+    slider3.addEventListener('input', updateAuditCalculation);
+
+    // Initial Execution
+    window.onload = function() {
+      updateAuditCalculation();
+    };
+  </script>
+</body>
+</html>
